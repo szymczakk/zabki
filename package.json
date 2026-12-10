@@ -1,0 +1,12 @@
+{
+  "name": "zabki-w-promieniu",
+  "version": "1.0.0",
+  "description": "Ile jest żabek w promieniu X metrów?",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "update-data": "node scripts/update-data.mjs",
+    "start": "npx --yes serve public -l 8080",
+    "count": "node scripts/count.mjs"
+  }
+}
