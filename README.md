@@ -42,3 +42,13 @@ Skrypt usuwa zduplikowane wpisy (ten sam `locationId`) i czyści adresy z HTML-a
 
 `public/` to statyczna strona. Można ją wrzucić na GitHub Pages, Netlify albo Cloudflare Pages.
 Dane możesz odświeżać ręcznie albo cyklicznie (np. GitHub Action z `npm run update-data`).
+
+## Automatyczna publikacja (GitHub Actions)
+
+Workflow `.github/workflows/pages.yml`:
+
+- **przy każdym pushu do `main`** publikuje zawartość `public/` na gałęzi `gh-pages`, którą serwuje GitHub Pages;
+- **co poniedziałek** (04:17 UTC) pobiera świeże dane z zabka.pl; jeśli lista sklepów się zmieniła, commituje je do `main` i publikuje stronę;
+- można go też uruchomić ręcznie: zakładka *Actions* → *Dane i publikacja strony* → *Run workflow*.
+
+Strona: https://szymczakk.github.io/zabki/

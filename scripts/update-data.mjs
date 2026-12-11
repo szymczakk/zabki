@@ -3,7 +3,7 @@
 //
 // Użycie: node scripts/update-data.mjs
 
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const SOURCE_URL = "https://www.zabka.pl/app/uploads/locator-store-data.json";
@@ -35,6 +35,19 @@ for (const s of raw) {
   stores.push([round(s.lat), round(s.lon), id, cleanStreet(s.street), (s.town ?? "").trim(), s.isNano ? 1 : 0]);
 }
 
+// Zabezpieczenie: jeśli źródło zwróci podejrzanie mało sklepów, nie nadpisujemy danych.
+const MIN_STORES = 5000;
+if (stores.length < MIN_STORES) {
+  throw new Error(`Podejrzanie mało sklepów (${stores.length} < ${MIN_STORES}) — przerywam bez zapisu.`);
+}
+
+// Jeśli lista sklepów się nie zmieniła, nie ruszamy pliku (żeby nie było pustych commitów).
+const previous = await readFile(OUT_FILE, "utf8").then(JSON.parse).catch(() => null);
+if (previous && JSON.stringify(previous.stores) === JSON.stringify(stores)) {
+  console.log(`Bez zmian: ${stores.length} sklepów, plik nie został nadpisany.`);
+  process.exit(0);
+}
+
 const out = {
   source: SOURCE_URL,
   updated: new Date().toISOString(),
@@ -43,4 +56,7 @@ const out = {
 };
 
 await writeFile(OUT_FILE, JSON.stringify(out));
-console.log(`Zapisano ${stores.length} sklepów (pominięto ${raw.length - stores.length} duplikatów/błędnych) -> ${OUT_FILE}`);
+console.log(
+  `Zapisano ${stores.length} sklepów (pominięto ${raw.length - stores.length} duplikatów/błędnych, ` +
+    `wcześniej: ${previous?.stores.length ?? "brak"}) -> ${OUT_FILE}`,
+);
